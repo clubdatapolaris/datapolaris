@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import dplogo from '../components/images/logo.png'; // Adjust path as needed
+import dplogo from '../images/logo.png'; // Adjust path as needed
 
 interface LogoProps {
   size?: 'small' | 'medium' | 'large';

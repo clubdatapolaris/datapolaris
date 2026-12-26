@@ -69,11 +69,11 @@ export default {
         },
         // Club-specific colors
         club: {
-          dark: 'rgb(6, 22, 25)',
-          light: '#F0F9FF',
-          accent: '#64D2FF',
-          'accent-light': '#A5E9FF',
-          muted: 'rgba(255, 255, 255, 0.7)'
+          dark: '#000000',
+          light: '#F5F7F8',
+          accent: '#19BFEF',
+          'accent-light': '#45D5FF',
+          muted: 'rgba(245, 247, 248, 0.65)'
         }
       },
       fontFamily: {
