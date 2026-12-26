@@ -257,9 +257,8 @@ const Index: React.FC = () => {
               <div className="relative w-full aspect-video bg-black">
                 <iframe
                   className="w-full h-full border-0"
-                  src="https://www.youtube-nocookie.com/embed/JTYSSZcOKhc?rel=0"
+                  src="https://www.youtube-nocookie.com/embed/JTYSSZcOKhc?autoplay=1&mute=1&playsinline=1&loop=1&playlist=JTYSSZcOKhc&rel=0"
                   title="Data Polaris Club Trailer"
-                  loading="lazy"
                   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                   referrerPolicy="strict-origin-when-cross-origin"
                   allowFullScreen
