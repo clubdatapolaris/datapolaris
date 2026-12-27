@@ -126,6 +126,7 @@ const Index: React.FC = () => {
   const isTrailerReadyRef = useRef(false);
   const userInteractedRef = useRef(false);
   const userPausedRef = useRef(false);
+  const userExplicitlyMutedRef = useRef(false);
   const isTrailerMutedRef = useRef(true);
   const autoUnmuteAttemptedRef = useRef(false);
   const trailerUnmuteCleanupRef = useRef<(() => void) | null>(null);
@@ -173,9 +174,32 @@ const Index: React.FC = () => {
       setIsTrailerPlaying(false);
     } else {
       userPausedRef.current = false;
-      postTrailerCommand("playVideo");
-      setIsTrailerPlaying(true);
+      if (isTrailerMutedRef.current && !userExplicitlyMutedRef.current) {
+        unmuteTrailer(true);
+      } else {
+        postTrailerCommand("playVideo");
+        setIsTrailerPlaying(true);
+      }
     }
+  };
+
+  const handleTrailerFrameClick = () => {
+    if (
+      isTrailerPlaying &&
+      isTrailerMutedRef.current &&
+      !userExplicitlyMutedRef.current
+    ) {
+      userInteractedRef.current = true;
+      if (autoUnmuteFallbackTimerRef.current !== null) {
+        window.clearTimeout(autoUnmuteFallbackTimerRef.current);
+        autoUnmuteFallbackTimerRef.current = null;
+      }
+      trailerUnmuteCleanupRef.current?.();
+      trailerUnmuteCleanupRef.current = null;
+      unmuteTrailer(true);
+      return;
+    }
+    toggleTrailerPlayback();
   };
 
   const toggleTrailerMute = () => {
@@ -183,11 +207,13 @@ const Index: React.FC = () => {
     trailerUnmuteCleanupRef.current?.();
     trailerUnmuteCleanupRef.current = null;
     if (isTrailerMutedRef.current) {
+      userExplicitlyMutedRef.current = false;
       postTrailerCommand("unMute");
       postTrailerCommand("setVolume", [100]);
       isTrailerMutedRef.current = false;
       setIsTrailerMuted(false);
     } else {
+      userExplicitlyMutedRef.current = true;
       postTrailerCommand("mute");
       isTrailerMutedRef.current = true;
       setIsTrailerMuted(true);
@@ -572,8 +598,14 @@ const Index: React.FC = () => {
                 />
                 <button
                   type="button"
-                  onClick={toggleTrailerPlayback}
-                  aria-label={isTrailerPlaying ? "Pause video" : "Play video"}
+                  onClick={handleTrailerFrameClick}
+                  aria-label={
+                    isTrailerPlaying
+                      ? isTrailerMuted && !userExplicitlyMutedRef.current
+                        ? "Unmute video"
+                        : "Pause video"
+                      : "Play video"
+                  }
                   className={`absolute inset-0 z-10 flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-club-accent transition-all duration-200 ${
                     isTrailerPlaying
                       ? "bg-transparent"
