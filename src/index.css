@@ -36,6 +36,7 @@
     --ring: 198 93% 60%;
 
     --radius: 1rem;
+    --header-height: 4rem;
   }
 
   * {
@@ -44,6 +45,7 @@
   
   html {
     @apply scroll-smooth;
+    scroll-padding-top: calc(var(--header-height) + 1.5rem);
   }
 
   body {
@@ -77,22 +79,24 @@
   }
 
   .nav-link {
-    @apply relative px-1 py-2 text-base font-medium text-white/80 hover:text-white transition-colors duration-200 ease-in-out;
+    @apply relative px-1 py-1.5 text-sm font-medium whitespace-nowrap text-white/80 hover:text-white rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-club-accent focus-visible:ring-offset-4 focus-visible:ring-offset-[#061619] transition-colors duration-200 ease-in-out;
   }
 
   .nav-link::after {
-    @apply content-[''] absolute w-0 h-0.5 bg-club-accent left-0 -bottom-1 transition-all duration-300 ease-in-out;
+    @apply content-[''] absolute w-0 h-0.5 bg-club-accent left-0 bottom-0 transition-all duration-300 ease-in-out;
   }
 
   .nav-link:hover::after {
     @apply w-full;
   }
 
-  .nav-link.active {
+  .nav-link.active,
+  .nav-link[aria-current="page"] {
     @apply text-white;
   }
 
-  .nav-link.active::after {
+  .nav-link.active::after,
+  .nav-link[aria-current="page"]::after {
     @apply w-full bg-club-accent;
   }
 }
@@ -170,5 +174,52 @@
 /* ── Utility: section eyebrow label ─────────────────────────────────────────  */
 .dp-label {
   @apply text-xs font-semibold tracking-[0.25em] uppercase text-club-accent;
+}
+
+/* ── Custom minimal trailer seek bar ────────────────────────────────────────  */
+.trailer-scrubber {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  border-radius: 9999px;
+  cursor: pointer;
+  outline: none;
+  transition: height 150ms ease;
+}
+
+.trailer-scrubber:hover,
+.trailer-scrubber:focus-visible {
+  height: 6px;
+}
+
+.trailer-scrubber::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 9999px;
+  background: #19bfef;
+  border: 2px solid #ffffff;
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.45);
+  transition: transform 150ms ease;
+}
+
+.trailer-scrubber:hover::-webkit-slider-thumb,
+.trailer-scrubber:focus-visible::-webkit-slider-thumb {
+  transform: scale(1.15);
+}
+
+.trailer-scrubber::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border-radius: 9999px;
+  background: #19bfef;
+  border: 2px solid #ffffff;
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.45);
+  transition: transform 150ms ease;
+}
+
+.trailer-scrubber:focus-visible {
+  box-shadow: 0 0 0 2px #19bfef;
 }
 

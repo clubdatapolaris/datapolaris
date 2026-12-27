@@ -1,6 +1,6 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowRight, Star, Play, Volume2, Maximize } from "lucide-react";
+import { ArrowRight, Star, Play, Pause, Volume2, VolumeX, Maximize, Minimize } from "lucide-react";
 import { Link } from "react-router-dom";
 import PageTransition from "../components/PageTransition";
 import { CosmicGalaxy } from "../components/CosmicGalaxy";
@@ -80,6 +80,145 @@ const Index: React.FC = () => {
   // Background slideshow — original behaviour
   const [currentIndex, setCurrentIndex] = useState(0);
   const images = [bg2, bg1, bg3];
+  const trailerPrefersReducedMotion = useMemo(
+    () =>
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+    []
+  );
+  const trailerOrigin = useMemo(
+    () => (typeof window !== "undefined" ? window.location.origin : ""),
+    []
+  );
+  const trailerEmbedSrc = useMemo(
+    () =>
+      `https://www.youtube-nocookie.com/embed/JTYSSZcOKhc?${new URLSearchParams(
+        {
+          autoplay: trailerPrefersReducedMotion ? "0" : "1",
+          mute: "1",
+          playsinline: "1",
+          loop: "1",
+          playlist: "JTYSSZcOKhc",
+          controls: "0",
+          disablekb: "1",
+          fs: "0",
+          iv_load_policy: "3",
+          cc_load_policy: "0",
+          rel: "0",
+          enablejsapi: "1",
+          ...(trailerOrigin ? { origin: trailerOrigin } : {}),
+        }
+      ).toString()}`,
+    [trailerOrigin, trailerPrefersReducedMotion]
+  );
+
+  const trailerIframeRef = useRef<HTMLIFrameElement>(null);
+  const trailerContainerRef = useRef<HTMLDivElement>(null);
+  const trailerControlsRef = useRef<HTMLDivElement>(null);
+  const [isTrailerFullscreen, setIsTrailerFullscreen] = useState(false);
+  const [isTrailerPlaying, setIsTrailerPlaying] = useState(
+    !trailerPrefersReducedMotion
+  );
+  const [isTrailerMuted, setIsTrailerMuted] = useState(true);
+  const [trailerTime, setTrailerTime] = useState(0);
+  const [trailerDuration, setTrailerDuration] = useState(0);
+  const isSeekingRef = useRef(false);
+  const isTrailerReadyRef = useRef(false);
+  const userInteractedRef = useRef(false);
+  const userPausedRef = useRef(false);
+  const isTrailerMutedRef = useRef(true);
+  const autoUnmuteAttemptedRef = useRef(false);
+  const trailerUnmuteCleanupRef = useRef<(() => void) | null>(null);
+  const autoUnmuteFallbackTimerRef = useRef<number | null>(null);
+
+  const postTrailerMessage = useCallback((payload: Record<string, unknown>) => {
+    trailerIframeRef.current?.contentWindow?.postMessage(
+      JSON.stringify(payload),
+      "https://www.youtube-nocookie.com"
+    );
+  }, []);
+
+  const postTrailerCommand = useCallback(
+    (func: string, args: unknown[] = []) => {
+      postTrailerMessage({ event: "command", func, args });
+    },
+    [postTrailerMessage]
+  );
+
+  const unmuteTrailer = useCallback(
+    (ensurePlaying = true) => {
+      postTrailerCommand("unMute");
+      postTrailerCommand("setVolume", [100]);
+      if (ensurePlaying && !userPausedRef.current) {
+        postTrailerCommand("playVideo");
+        setIsTrailerPlaying(true);
+      }
+      isTrailerMutedRef.current = false;
+      setIsTrailerMuted(false);
+    },
+    [postTrailerCommand]
+  );
+
+  const toggleTrailerPlayback = () => {
+    userInteractedRef.current = true;
+    if (autoUnmuteFallbackTimerRef.current !== null) {
+      window.clearTimeout(autoUnmuteFallbackTimerRef.current);
+      autoUnmuteFallbackTimerRef.current = null;
+    }
+    trailerUnmuteCleanupRef.current?.();
+    trailerUnmuteCleanupRef.current = null;
+    if (isTrailerPlaying) {
+      userPausedRef.current = true;
+      postTrailerCommand("pauseVideo");
+      setIsTrailerPlaying(false);
+    } else {
+      userPausedRef.current = false;
+      postTrailerCommand("playVideo");
+      setIsTrailerPlaying(true);
+    }
+  };
+
+  const toggleTrailerMute = () => {
+    userInteractedRef.current = true;
+    trailerUnmuteCleanupRef.current?.();
+    trailerUnmuteCleanupRef.current = null;
+    if (isTrailerMutedRef.current) {
+      postTrailerCommand("unMute");
+      postTrailerCommand("setVolume", [100]);
+      isTrailerMutedRef.current = false;
+      setIsTrailerMuted(false);
+    } else {
+      postTrailerCommand("mute");
+      isTrailerMutedRef.current = true;
+      setIsTrailerMuted(true);
+    }
+  };
+
+  useEffect(() => {
+    const handleFullscreenChange = () => {
+      setIsTrailerFullscreen(
+        document.fullscreenElement === trailerContainerRef.current
+      );
+    };
+    document.addEventListener("fullscreenchange", handleFullscreenChange);
+    return () =>
+      document.removeEventListener("fullscreenchange", handleFullscreenChange);
+  }, []);
+
+  const toggleTrailerFullscreen = async () => {
+    const container = trailerContainerRef.current;
+    if (!container) return;
+
+    try {
+      if (document.fullscreenElement === container) {
+        await document.exitFullscreen();
+      } else {
+        await container.requestFullscreen();
+      }
+    } catch {
+      // Fullscreen request rejected by browser policy.
+    }
+  };
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -87,6 +226,168 @@ const Index: React.FC = () => {
     }, 5000);
     return () => clearInterval(interval);
   }, [images.length]);
+
+  const seekTrailerTo = (seconds: number) => {
+    setTrailerTime(seconds);
+    postTrailerCommand("seekTo", [seconds, true]);
+  };
+
+  const trailerProgress =
+    trailerDuration > 0
+      ? Math.min(100, Math.max(0, (trailerTime / trailerDuration) * 100))
+      : 0;
+
+  // Modern browsers block unmuted autoplay on a fresh reload until the user
+  // interacts with the page. Start muted so YouTube plays instead of showing
+  // its paused play-button overlay, then unmute via YouTube's postMessage API
+  // as soon as the player is ready AND the browser allows audio (either via
+  // existing site permission / user activation or on the first page gesture).
+  useEffect(() => {
+    const clearFallbackTimer = () => {
+      if (autoUnmuteFallbackTimerRef.current !== null) {
+        window.clearTimeout(autoUnmuteFallbackTimerRef.current);
+        autoUnmuteFallbackTimerRef.current = null;
+      }
+    };
+
+    const clearUnlockListeners = () => {
+      trailerUnmuteCleanupRef.current?.();
+      trailerUnmuteCleanupRef.current = null;
+    };
+
+    const handleYouTubeMessage = (event: MessageEvent) => {
+      if (event.origin !== "https://www.youtube-nocookie.com") return;
+      if (typeof event.data !== "string") return;
+
+      let data: {
+        event?: string;
+        info?: {
+          playerState?: number;
+          muted?: boolean;
+          currentTime?: number;
+          duration?: number;
+        };
+      };
+      try {
+        data = JSON.parse(event.data);
+      } catch {
+        return;
+      }
+
+      if (data.event === "onReady") {
+        isTrailerReadyRef.current = true;
+        if (userPausedRef.current) {
+          postTrailerCommand("pauseVideo");
+          setIsTrailerPlaying(false);
+          clearUnlockListeners();
+          return;
+        }
+        if (trailerPrefersReducedMotion) return;
+        if (userInteractedRef.current) {
+          unmuteTrailer();
+          clearUnlockListeners();
+        } else if (
+          navigator.userActivation?.hasBeenActive &&
+          !autoUnmuteAttemptedRef.current
+        ) {
+          autoUnmuteAttemptedRef.current = true;
+          unmuteTrailer();
+          // If the browser still refuses audio and pauses the player, fall
+          // back to muted autoplay immediately and wait for a gesture.
+          autoUnmuteFallbackTimerRef.current = window.setTimeout(() => {
+            if (isTrailerMutedRef.current && !userPausedRef.current) {
+              postTrailerCommand("mute");
+              postTrailerCommand("playVideo");
+            }
+          }, 700);
+        }
+        return;
+      }
+
+      if (
+        (data.event === "infoDelivery" || data.event === "initialDelivery") &&
+        data.info
+      ) {
+        if (
+          typeof data.info.duration === "number" &&
+          Number.isFinite(data.info.duration) &&
+          data.info.duration > 0
+        ) {
+          setTrailerDuration(data.info.duration);
+        }
+        if (
+          typeof data.info.currentTime === "number" &&
+          Number.isFinite(data.info.currentTime) &&
+          !isSeekingRef.current
+        ) {
+          setTrailerTime(data.info.currentTime);
+        }
+        if (typeof data.info.playerState === "number") {
+          if (data.info.playerState === 1) {
+            setIsTrailerPlaying(true);
+          } else if (
+            data.info.playerState === 0 ||
+            data.info.playerState === 2 ||
+            data.info.playerState === 5
+          ) {
+            setIsTrailerPlaying(false);
+          }
+        }
+        if (typeof data.info.muted === "boolean") {
+          isTrailerMutedRef.current = data.info.muted;
+          setIsTrailerMuted(data.info.muted);
+          if (!data.info.muted) {
+            clearFallbackTimer();
+            clearUnlockListeners();
+          }
+        }
+        if (
+          autoUnmuteAttemptedRef.current &&
+          !userInteractedRef.current &&
+          data.info.playerState === 2
+        ) {
+          clearFallbackTimer();
+          isTrailerMutedRef.current = true;
+          setIsTrailerMuted(true);
+          postTrailerCommand("mute");
+          postTrailerCommand("playVideo");
+        }
+      }
+    };
+
+    window.addEventListener("message", handleYouTubeMessage);
+
+    const events: (keyof WindowEventMap)[] = ["pointerdown", "keydown"];
+    const unlock = (event: Event) => {
+      if (
+        event.target instanceof Node &&
+        trailerContainerRef.current?.contains(event.target)
+      ) {
+        return;
+      }
+      userInteractedRef.current = true;
+      clearFallbackTimer();
+      if (isTrailerReadyRef.current) {
+        unmuteTrailer();
+        clearUnlockListeners();
+      }
+    };
+
+    if (!trailerPrefersReducedMotion) {
+      events.forEach((evt) =>
+        window.addEventListener(evt, unlock, { passive: true })
+      );
+      trailerUnmuteCleanupRef.current = () => {
+        events.forEach((evt) => window.removeEventListener(evt, unlock));
+      };
+    }
+
+    return () => {
+      clearFallbackTimer();
+      clearUnlockListeners();
+      window.removeEventListener("message", handleYouTubeMessage);
+    };
+  }, [postTrailerCommand, trailerPrefersReducedMotion, unmuteTrailer]);
 
   return (
     <PageTransition>
@@ -220,7 +521,7 @@ const Index: React.FC = () => {
             </motion.div>
 
             <motion.h2
-              className="text-3xl md:text-4xl lg:text-5xl font-medium text-white mb-8 text-center tracking-tight font-display"
+              className="text-3xl md:text-4xl lg:text-5xl font-medium text-white pt-6 md:pt-8 mb-8 scroll-mt-24 text-center tracking-tight font-display"
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
@@ -254,15 +555,129 @@ const Index: React.FC = () => {
               </div>
 
               {/* Video Area */}
-              <div className="relative w-full aspect-video bg-black">
+              <div
+                ref={trailerContainerRef}
+                className="group relative w-full aspect-video bg-black overflow-hidden"
+              >
                 <iframe
-                  className="w-full h-full border-0"
-                  src="https://www.youtube-nocookie.com/embed/JTYSSZcOKhc?autoplay=1&mute=1&playsinline=1&loop=1&playlist=JTYSSZcOKhc&rel=0"
+                  ref={trailerIframeRef}
+                  className="w-full h-full border-0 pointer-events-none"
+                  src={trailerEmbedSrc}
                   title="Data Polaris Club Trailer"
                   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                   referrerPolicy="strict-origin-when-cross-origin"
-                  allowFullScreen
+                  onLoad={() => {
+                    postTrailerMessage({ event: "listening", id: 1 });
+                  }}
                 />
+                <button
+                  type="button"
+                  onClick={toggleTrailerPlayback}
+                  aria-label={isTrailerPlaying ? "Pause video" : "Play video"}
+                  className={`absolute inset-0 z-10 flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-club-accent transition-all duration-200 ${
+                    isTrailerPlaying
+                      ? "bg-transparent"
+                      : "bg-[#061619]/50"
+                  }`}
+                >
+                  {!isTrailerPlaying && (
+                    <span className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-[#061619]/85 border border-white/20 text-white shadow-xl transition-transform duration-200 hover:scale-105 hover:border-club-accent/70">
+                      <Play className="w-7 h-7 ml-1" />
+                    </span>
+                  )}
+                </button>
+                <div
+                  ref={trailerControlsRef}
+                  className="absolute inset-x-0 bottom-0 z-20 flex items-center gap-2.5 px-3.5 pb-3 pt-8 bg-gradient-to-t from-black/75 via-black/30 to-transparent opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto group-focus-within:opacity-100 group-focus-within:pointer-events-auto transition-opacity duration-200"
+                >
+                  <button
+                    type="button"
+                    onClick={toggleTrailerPlayback}
+                    aria-label={
+                      isTrailerPlaying ? "Pause video" : "Play video"
+                    }
+                    className="inline-flex items-center justify-center shrink-0 w-8 h-8 rounded-lg bg-[#061619]/75 backdrop-blur-md border border-white/15 text-white/90 hover:text-white hover:bg-[#061619]/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-club-accent transition-colors"
+                  >
+                    {isTrailerPlaying ? (
+                      <Pause className="w-4 h-4" />
+                    ) : (
+                      <Play className="w-4 h-4" />
+                    )}
+                  </button>
+                  <input
+                    type="range"
+                    min={0}
+                    max={trailerDuration || 100}
+                    step={0.1}
+                    value={Math.min(trailerTime, trailerDuration || 100)}
+                    disabled={trailerDuration <= 0}
+                    aria-label="Seek video"
+                    className="trailer-scrubber flex-1 disabled:opacity-40"
+                    style={{
+                      background: `linear-gradient(to right, #19bfef ${trailerProgress}%, rgba(255,255,255,0.25) ${trailerProgress}%)`,
+                    }}
+                    onPointerDown={(e) => {
+                      isSeekingRef.current = true;
+                      try {
+                        e.currentTarget.setPointerCapture(e.pointerId);
+                      } catch {
+                        // Ignore if pointer capture is unavailable.
+                      }
+                    }}
+                    onChange={(e) => {
+                      const next = Number(e.target.value);
+                      setTrailerTime(next);
+                      if (!isSeekingRef.current) {
+                        seekTrailerTo(next);
+                      }
+                    }}
+                    onPointerUp={(e) => {
+                      isSeekingRef.current = false;
+                      try {
+                        e.currentTarget.releasePointerCapture(e.pointerId);
+                      } catch {
+                        // Ignore if pointer capture was not active.
+                      }
+                      seekTrailerTo(Number(e.currentTarget.value));
+                    }}
+                    onPointerCancel={() => {
+                      isSeekingRef.current = false;
+                    }}
+                    onBlur={() => {
+                      isSeekingRef.current = false;
+                    }}
+                  />
+                  <button
+                    type="button"
+                    onClick={toggleTrailerMute}
+                    aria-label={
+                      isTrailerMuted ? "Unmute video" : "Mute video"
+                    }
+                    className="inline-flex items-center justify-center shrink-0 w-8 h-8 rounded-lg bg-[#061619]/75 backdrop-blur-md border border-white/15 text-white/90 hover:text-white hover:bg-[#061619]/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-club-accent transition-colors"
+                  >
+                    {isTrailerMuted ? (
+                      <VolumeX className="w-4 h-4" />
+                    ) : (
+                      <Volume2 className="w-4 h-4" />
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={toggleTrailerFullscreen}
+                    aria-label={
+                      isTrailerFullscreen
+                        ? "Exit fullscreen"
+                        : "Enter fullscreen"
+                    }
+                    className="inline-flex items-center justify-center shrink-0 w-8 h-8 rounded-lg bg-[#061619]/75 backdrop-blur-md border border-white/15 text-white/90 hover:text-white hover:bg-[#061619]/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-club-accent transition-colors"
+                  >
+                    {isTrailerFullscreen ? (
+                      <Minimize className="w-4 h-4" />
+                    ) : (
+                      <Maximize className="w-4 h-4" />
+                    )}
+                  </button>
+                </div>
               </div>
             </motion.div>
 
