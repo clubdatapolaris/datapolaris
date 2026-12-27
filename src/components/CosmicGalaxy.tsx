@@ -26,41 +26,14 @@ export const CosmicGalaxy: React.FC = () => {
     const ctx = canvas.getContext('2d', { alpha: true });
     if (!ctx) return;
 
-    let animationFrameId: number;
+    let animationFrameId: number | null = null;
     let width = (canvas.width = window.innerWidth);
     let height = (canvas.height = window.innerHeight);
     let lastWidth = -1;
+    let lastParticleCount = -1;
 
-    const handleResize = () => {
-      if (!canvas) return;
-      const newWidth = window.innerWidth;
-      const newHeight = window.innerHeight;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-
-      width = newWidth;
-      height = newHeight;
-      canvas.width = width * dpr;
-      canvas.height = height * dpr;
-      canvas.style.width = `${width}px`;
-      canvas.style.height = `${height}px`;
-      ctx.scale(dpr, dpr);
-
-      if (newWidth !== lastWidth) {
-        lastWidth = newWidth;
-        generateField();
-      }
-    };
-
-    const handleScroll = () => {
-      scrollRef.current.target = window.scrollY;
-    };
-
-    window.addEventListener('resize', handleResize);
-    window.addEventListener('scroll', handleScroll, { passive: true });
-
-    // Lower particle count for a cleaner, non-interfering background
-    const PARTICLE_COUNT = 800;
-    let particles: Particle[] = [];
+    const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let prefersReducedMotion = reducedMotionQuery.matches;
 
     const colorPalettes = [
       { color: 'rgba(255, 255, 255,', glow: 'rgba(255, 255, 255,' }, // Pure white stars
@@ -69,13 +42,15 @@ export const CosmicGalaxy: React.FC = () => {
       { color: 'rgba(215, 240, 255,', glow: 'rgba(100, 210, 255,' }, // Light cyan dust
     ];
 
-    const generateField = () => {
+    let particles: Particle[] = [];
+
+    const generateField = (count: number) => {
       particles = [];
-      for (let i = 0; i < PARTICLE_COUNT; i++) {
+      for (let i = 0; i < count; i++) {
         const pal = colorPalettes[Math.floor(Math.random() * colorPalettes.length)];
         const isCore = Math.random() < 0.1;
         const size = isCore ? 1.0 + Math.random() * 1.5 : 0.5 + Math.random() * 1.0;
-        
+
         particles.push({
           x: Math.random() * width,
           y: Math.random() * height,
@@ -92,16 +67,16 @@ export const CosmicGalaxy: React.FC = () => {
       }
     };
 
-    handleResize();
-
     let time = 0;
 
-    const render = () => {
-      time += 0.016;
-
-      // Smooth scroll interpolation
-      scrollRef.current.current += (scrollRef.current.target - scrollRef.current.current) * 0.08;
-      const scrollY = scrollRef.current.current;
+    const drawFrame = (animate: boolean) => {
+      if (animate) {
+        time += 0.016;
+        // Smooth scroll interpolation
+        scrollRef.current.current +=
+          (scrollRef.current.target - scrollRef.current.current) * 0.08;
+      }
+      const scrollY = animate ? scrollRef.current.current : 0;
 
       // Clear Canvas
       ctx.globalCompositeOperation = 'source-over';
@@ -112,13 +87,14 @@ export const CosmicGalaxy: React.FC = () => {
       for (let i = 0; i < particles.length; i++) {
         const p = particles[i];
 
-        // Organic drift
-        p.x += p.vx + Math.sin(time + i) * 0.02;
-        p.y += p.vy + Math.cos(time + i) * 0.02;
+        if (animate) {
+          p.x += p.vx + Math.sin(time + i) * 0.02;
+          p.y += p.vy + Math.cos(time + i) * 0.02;
+        }
 
         // Apply parallax offset based on scroll
         // Subtract scrollY so particles move UP when scrolling DOWN
-        let drawY = p.y - (scrollY * p.parallaxDepth);
+        let drawY = p.y - scrollY * p.parallaxDepth;
         let drawX = p.x;
 
         // Infinite wrapping
@@ -126,7 +102,9 @@ export const CosmicGalaxy: React.FC = () => {
         drawX = ((drawX % width) + width) % width;
 
         // Twinkling
-        const twinkle = Math.sin(time * 3 * p.twinkleSpeed + p.twinklePhase) * 0.3 + 0.7;
+        const twinkle = animate
+          ? Math.sin(time * 3 * p.twinkleSpeed + p.twinklePhase) * 0.3 + 0.7
+          : 0.85;
         const currentAlpha = Math.min(Math.max(p.baseAlpha * twinkle, 0.05), 0.8);
 
         // Draw particle
@@ -143,16 +121,91 @@ export const CosmicGalaxy: React.FC = () => {
           ctx.fill();
         }
       }
-
-      animationFrameId = requestAnimationFrame(render);
     };
 
-    render();
+    const stopLoop = () => {
+      if (animationFrameId !== null) {
+        cancelAnimationFrame(animationFrameId);
+        animationFrameId = null;
+      }
+    };
+
+    const tick = () => {
+      if (prefersReducedMotion || document.hidden) {
+        animationFrameId = null;
+        return;
+      }
+      drawFrame(true);
+      animationFrameId = requestAnimationFrame(tick);
+    };
+
+    const startLoop = () => {
+      stopLoop();
+      if (prefersReducedMotion) {
+        drawFrame(false);
+        return;
+      }
+      if (document.hidden) return;
+      animationFrameId = requestAnimationFrame(tick);
+    };
+
+    const handleResize = () => {
+      if (!canvas) return;
+      const newWidth = window.innerWidth;
+      const newHeight = window.innerHeight;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      width = newWidth;
+      height = newHeight;
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      canvas.style.width = `${width}px`;
+      canvas.style.height = `${height}px`;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const targetCount = newWidth < 768 ? 300 : 800;
+      if (newWidth !== lastWidth || targetCount !== lastParticleCount) {
+        lastWidth = newWidth;
+        lastParticleCount = targetCount;
+        generateField(targetCount);
+      }
+
+      if (prefersReducedMotion) {
+        drawFrame(false);
+      }
+    };
+
+    const handleScroll = () => {
+      scrollRef.current.target = window.scrollY;
+    };
+
+    const handleVisibilityChange = () => {
+      if (document.hidden) {
+        stopLoop();
+      } else {
+        startLoop();
+      }
+    };
+
+    const handleReducedMotionChange = (event: MediaQueryListEvent) => {
+      prefersReducedMotion = event.matches;
+      startLoop();
+    };
+
+    window.addEventListener('resize', handleResize);
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    reducedMotionQuery.addEventListener('change', handleReducedMotionChange);
+
+    handleResize();
+    startLoop();
 
     return () => {
+      stopLoop();
       window.removeEventListener('resize', handleResize);
       window.removeEventListener('scroll', handleScroll);
-      cancelAnimationFrame(animationFrameId);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      reducedMotionQuery.removeEventListener('change', handleReducedMotionChange);
     };
   }, []);
 

@@ -79,7 +79,11 @@ const whatDrivesUs = [
 const Index: React.FC = () => {
   // Background slideshow — original behaviour
   const [currentIndex, setCurrentIndex] = useState(0);
-  const images = [bg2, bg1, bg3];
+  const heroSlides = [
+    { src: bg2, alt: "Data Polaris club members group photo" },
+    { src: bg1, alt: "Participants competing at Squid Maze event" },
+    { src: bg3, alt: "Data Polaris community gathering" },
+  ];
   const trailerPrefersReducedMotion = useMemo(
     () =>
       typeof window !== "undefined" &&
@@ -247,11 +251,12 @@ const Index: React.FC = () => {
   };
 
   useEffect(() => {
+    if (trailerPrefersReducedMotion) return;
     const interval = setInterval(() => {
-      setCurrentIndex((prev) => (prev + 1) % images.length);
+      setCurrentIndex((prev) => (prev + 1) % heroSlides.length);
     }, 5000);
     return () => clearInterval(interval);
-  }, [images.length]);
+  }, [heroSlides.length, trailerPrefersReducedMotion]);
 
   const seekTrailerTo = (seconds: number) => {
     setTrailerTime(seconds);
@@ -438,8 +443,8 @@ const Index: React.FC = () => {
                 transition={{ duration: 1.4, ease: "easeOut" }}
               >
                 <img
-                  src={images[currentIndex]}
-                  alt="Background"
+                  src={heroSlides[currentIndex].src}
+                  alt={heroSlides[currentIndex].alt}
                   className="w-full h-full object-cover"
                 />
                 {/* Dark overlay — original */}
@@ -574,9 +579,19 @@ const Index: React.FC = () => {
                   </div>
                   <span className="ml-3">data-polaris-runtime :: club-trailer</span>
                 </div>
-                <div className="flex items-center gap-1.5 text-[#27c93f]">
-                  <div className="w-1.5 h-1.5 rounded-full bg-[#27c93f] animate-pulse"></div>
-                  STANDBY
+                <div
+                  className={`flex items-center gap-1.5 ${
+                    isTrailerPlaying ? "text-[#27c93f]" : "text-[#ffbd2e]"
+                  }`}
+                >
+                  <div
+                    className={`w-1.5 h-1.5 rounded-full ${
+                      isTrailerPlaying
+                        ? "bg-[#27c93f] animate-pulse"
+                        : "bg-[#ffbd2e]"
+                    }`}
+                  ></div>
+                  {isTrailerPlaying ? "PLAYING" : "PAUSED"}
                 </div>
               </div>
 
@@ -732,55 +747,9 @@ const Index: React.FC = () => {
         </section>
 
         {/* ══════════════════════════════════════════════════════════════
-            NEW — Our Foundation / What Drives Us
-        ══════════════════════════════════════════════════════════════ */}
-        <section className="relative py-24 md:py-32">
-          <div className="max-w-7xl mx-auto px-6 sm:px-8">
-            <motion.div
-              className="mb-16"
-              initial={{ opacity: 0, y: 18 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.7 }}
-            >
-              <p className="text-xs font-semibold tracking-[0.25em] uppercase text-club-accent mb-4">
-                Our Foundation
-              </p>
-              <h2 className="text-3xl sm:text-4xl md:text-5xl font-black text-white font-display">
-                What Drives <span className="text-orange-500">Us</span>
-              </h2>
-            </motion.div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-              {whatDrivesUs.map((item, i) => (
-                <motion.div
-                  key={item.label}
-                  className="group relative border border-white/[0.07] rounded-2xl p-8 bg-white/[0.02] hover:bg-white/[0.04] hover:border-club-accent/25 transition-all duration-500 cursor-default"
-                  initial={{ opacity: 0, y: 24 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.6, delay: i * 0.1 }}
-                  whileHover={{ y: -5 }}
-                >
-                  <div className="absolute top-0 left-0 w-7 h-7 border-t border-l border-club-accent/40 rounded-tl-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-                  <p className="text-4xl font-black text-white/[0.06] mb-5 font-display leading-none select-none">
-                    0{i + 1}
-                  </p>
-                  <h3 className="text-base font-bold text-white mb-3 group-hover:text-club-accent transition-colors duration-300">
-                    {item.label}
-                  </h3>
-                  <p className="text-sm text-white/45 leading-relaxed">{item.text}</p>
-                </motion.div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-
-        {/* ══════════════════════════════════════════════════════════════
             NEW — Community Events
         ══════════════════════════════════════════════════════════════ */}
-        <section className="relative py-24 md:py-32 border-t border-white/[0.05]">
+        <section className="relative py-24 md:py-32">
           <div className="max-w-7xl mx-auto px-6 sm:px-8">
             <motion.div
               className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-6 mb-14"
@@ -859,30 +828,82 @@ const Index: React.FC = () => {
                     viewport={{ once: true }}
                     transition={{ duration: 0.7, delay: i * 0.12 }}
                   >
-                    <div className="relative h-40 overflow-hidden">
-                      <img
-                        src={ev.image}
-                        alt={ev.title}
-                        className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                        onError={(e) => {
-                          (e.target as HTMLImageElement).src = "/placeholder.svg";
-                        }}
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/75 to-transparent" />
-                      <span className="absolute top-3 left-3 text-xs font-semibold tracking-widest uppercase bg-club-accent/15 border border-club-accent/25 text-club-accent px-2.5 py-1 rounded-full">
-                        {ev.category}
-                      </span>
-                    </div>
-                    <div className="p-5">
-                      <p className="text-xs text-white/35 mb-1.5 tracking-wide">{ev.date}</p>
-                      <h3 className="text-base font-bold text-white mb-2">{ev.title}</h3>
-                      <p className="text-xs text-white/45 leading-relaxed line-clamp-2">
-                        {ev.description}
-                      </p>
-                    </div>
+                    <Link
+                      to="/events"
+                      className="block h-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-club-accent rounded-2xl"
+                    >
+                      <div className="relative h-40 overflow-hidden">
+                        <img
+                          src={ev.image}
+                          alt={ev.title}
+                          className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                          onError={(e) => {
+                            (e.target as HTMLImageElement).src = "/placeholder.svg";
+                          }}
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/75 to-transparent" />
+                        <span className="absolute top-3 left-3 text-xs font-semibold tracking-widest uppercase bg-club-accent/15 border border-club-accent/25 text-club-accent px-2.5 py-1 rounded-full">
+                          {ev.category}
+                        </span>
+                      </div>
+                      <div className="p-5">
+                        <p className="text-xs text-white/35 mb-1.5 tracking-wide">{ev.date}</p>
+                        <h3 className="text-base font-bold text-white mb-2 group-hover:text-club-accent transition-colors duration-300">
+                          {ev.title}
+                        </h3>
+                        <p className="text-xs text-white/45 leading-relaxed line-clamp-2">
+                          {ev.description}
+                        </p>
+                      </div>
+                    </Link>
                   </motion.div>
                 ))}
               </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ══════════════════════════════════════════════════════════════
+            NEW — Our Foundation / What Drives Us
+        ══════════════════════════════════════════════════════════════ */}
+        <section className="relative py-10 md:py-12 border-t border-white/[0.05]">
+          <div className="max-w-7xl mx-auto px-6 sm:px-8">
+            <motion.div
+              className="mb-8"
+              initial={{ opacity: 0, y: 18 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.7 }}
+            >
+              <p className="text-xs font-semibold tracking-[0.25em] uppercase text-club-accent mb-3">
+                Our Foundation
+              </p>
+              <h2 className="text-3xl sm:text-4xl md:text-5xl font-black text-white font-display">
+                What Drives <span className="text-orange-500">Us</span>
+              </h2>
+            </motion.div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+              {whatDrivesUs.map((item, i) => (
+                <motion.div
+                  key={item.label}
+                  className="group relative border border-white/[0.07] rounded-2xl p-5 md:p-6 bg-white/[0.02] hover:bg-white/[0.04] hover:border-club-accent/25 transition-all duration-500 cursor-default"
+                  initial={{ opacity: 0, y: 24 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.6, delay: i * 0.1 }}
+                  whileHover={{ y: -5 }}
+                >
+                  <div className="absolute top-0 left-0 w-7 h-7 border-t border-l border-club-accent/40 rounded-tl-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                  <p className="text-4xl font-black text-white/[0.06] mb-4 font-display leading-none select-none">
+                    0{i + 1}
+                  </p>
+                  <h3 className="text-lg font-bold text-white mb-2.5 group-hover:text-club-accent transition-colors duration-300">
+                    {item.label}
+                  </h3>
+                  <p className="text-sm text-white/45 leading-relaxed">{item.text}</p>
+                </motion.div>
+              ))}
             </div>
           </div>
         </section>
@@ -892,7 +913,7 @@ const Index: React.FC = () => {
         {/* ══════════════════════════════════════════════════════════════
             NEW — Final CTA "Find Your North"
         ══════════════════════════════════════════════════════════════ */}
-        <section className="relative py-32 md:py-44 border-t border-white/[0.05] overflow-hidden">
+        <section className="relative py-9 md:py-10 border-t border-white/[0.05] overflow-hidden">
           <div
             aria-hidden="true"
             className="absolute inset-0 opacity-[0.07]"
@@ -913,7 +934,7 @@ const Index: React.FC = () => {
 
           <div className="relative max-w-4xl mx-auto px-6 text-center">
             <motion.p
-              className="text-xs font-semibold tracking-[0.25em] uppercase text-club-accent mb-6"
+              className="text-xs font-semibold tracking-[0.25em] uppercase text-club-accent mb-4"
               initial={{ opacity: 0, y: 16 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
@@ -923,7 +944,7 @@ const Index: React.FC = () => {
             </motion.p>
 
             <motion.h2
-              className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-black text-white leading-tight mb-6 font-display"
+              className="text-5xl sm:text-6xl md:text-7xl font-black text-white leading-tight mb-5 font-display"
               initial={{ opacity: 0, y: 22 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
@@ -941,7 +962,7 @@ const Index: React.FC = () => {
             </motion.h2>
 
             <motion.p
-              className="text-base sm:text-lg text-white/50 max-w-xl mx-auto mb-12 leading-relaxed"
+              className="text-base sm:text-lg text-white/50 max-w-xl mx-auto mb-7 leading-relaxed"
               initial={{ opacity: 0, y: 16 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}

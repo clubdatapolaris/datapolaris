@@ -3,18 +3,18 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
-import { useState, useEffect } from "react";
+import { Suspense, lazy, useEffect } from "react";
 import { AnimatePresence } from "framer-motion";
 
-// Pages
+// Pages — keep Index eager for instant homepage load; lazy-load secondary routes
 import Index from "./pages/Index";
-import About from "./pages/About";
-import Team from "./pages/Team";
-import Events from "./pages/Events";
-import Gallery from "./pages/Gallery";
-import Contact from "./pages/Contact";
-import AlumniSuccess from "./pages/AlumniSuccess";
-import NotFound from "./pages/NotFound";
+const About = lazy(() => import("./pages/About"));
+const Team = lazy(() => import("./pages/Team"));
+const Events = lazy(() => import("./pages/Events"));
+const Gallery = lazy(() => import("./pages/Gallery"));
+const Contact = lazy(() => import("./pages/Contact"));
+const AlumniSuccess = lazy(() => import("./pages/AlumniSuccess"));
+const NotFound = lazy(() => import("./pages/NotFound"));
 
 // Components
 import Navbar from "./components/Navbar";
@@ -30,25 +30,17 @@ const ScrollToTop = () => {
   return null;
 };
 
+const RouteFallback = () => (
+  <div
+    className="min-h-[60vh] flex items-center justify-center bg-transparent"
+    role="status"
+    aria-label="Loading page"
+  >
+    <div className="w-8 h-8 border-2 border-white/15 border-t-club-accent rounded-full animate-spin" />
+  </div>
+);
+
 const App = () => {
-  const [isLoading, setIsLoading] = useState(true);
-
-  // Simulate page loading
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setIsLoading(false);
-    }, 1000);
-    return () => clearTimeout(timer);
-  }, []);
-
-  if (isLoading) {
-    return (
-      <div className="fixed inset-0 bg-black flex items-center justify-center z-50">
-        <div className="w-16 h-16 border-t-4 border-red-500 rounded-full animate-spin"></div>
-      </div>
-    );
-  }
-
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
@@ -58,16 +50,18 @@ const App = () => {
           <ScrollToTop />
           <Navbar />
           <AnimatePresence mode="wait">
-            <Routes>
-              <Route path="/" element={<Index />} />
-              <Route path="/about" element={<About />} />
-              <Route path="/team" element={<Team />} />
-              <Route path="/events" element={<Events />} />
-              <Route path="/gallery" element={<Gallery />} />
-              <Route path="/alumni-success" element={<AlumniSuccess />} />
-              <Route path="/contact" element={<Contact />} />
-              <Route path="*" element={<NotFound />} />
-            </Routes>
+            <Suspense fallback={<RouteFallback />}>
+              <Routes>
+                <Route path="/" element={<Index />} />
+                <Route path="/about" element={<About />} />
+                <Route path="/team" element={<Team />} />
+                <Route path="/events" element={<Events />} />
+                <Route path="/gallery" element={<Gallery />} />
+                <Route path="/alumni-success" element={<AlumniSuccess />} />
+                <Route path="/contact" element={<Contact />} />
+                <Route path="*" element={<NotFound />} />
+              </Routes>
+            </Suspense>
           </AnimatePresence>
           <Footer />
         </BrowserRouter>

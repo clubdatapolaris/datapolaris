@@ -69,7 +69,7 @@ export default {
         },
         // Club-specific colors
         club: {
-          dark: '#000000',
+          dark: '#061619',
           light: '#F5F7F8',
           accent: '#19BFEF',
           'accent-light': '#45D5FF',
