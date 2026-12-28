@@ -1,7 +1,6 @@
 import { motion } from "framer-motion";
 import React from "react";
 import PageTransition from "../components/PageTransition";
-// import TeamMember from "../components/TeamMember";
 import Card from "../components/ui/card";
 
 const Team: React.FC = () => {
@@ -89,7 +88,7 @@ const Team: React.FC = () => {
     {
       name: "Pranav Sutar",
       role: "",
-      image: "/images/team images/Pranav Sutar.jpeg",
+      image: "/images/team images/pranav sutar.jpeg",
       github: "https://github.com/pranav1217",
       linkedin: "https://www.linkedin.com/in/pranav-sutar-0358642b2?utm_source=share&utm_campaign=share_via&utm_content=profile&utm_medium=android_app",
       

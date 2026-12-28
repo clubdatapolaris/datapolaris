@@ -2,41 +2,63 @@ import React from "react";
 import { motion } from "framer-motion";
 import PageTransition from "../components/PageTransition";
 
- import sachin_dabhade from "../Alumni-images/DS_18_201106019_Sachin Vinayak Dabhade - Sachin Dabhade.png";
- import Dhanashri_Saner from "../Alumni-images/IMG_20250304_152623 - Dhanashri Saner.jpg";
- import Bharat_Rajput from "../Alumni-images/IMG_20241028_220947_134 - Bharat Rajput.webp";
- import Tejas_Chaudhari from "../Alumni-images/IMG_20250404_071404 - Tejas Chaudhari.jpg";
+
+
+
+
+interface AlumniMember {
+  name: string;
+  image: string;
+  company: string;
+  head?: string;
+}
+
+const getAlumniBadge = (name: string): string | null => {
+  switch (name) {
+    case "Sachin Dabhade":
+      return "Founder";
+    case "Dhanashri Saner":
+      return "Co-founder";
+    case "Vishal Bhalkar":
+      return "Former Head of Club";
+    case "Harshita Patil":
+      return "Former Co-Head of Club";
+    default:
+      return null;
+  }
+};
+
 const AlumniSuccess: React.FC = () => {
   const [selectedYear, setSelectedYear] = React.useState<"all" | number>("all");
 
-  const alumniData = {
+  const alumniData: Record<number, AlumniMember[]> = {
     2024: [
       {
         name: "Sachin Dabhade",
-        image: "Alumni-images/DS_18_201106019_Sachin Vinayak Dabhade - Sachin Dabhade.png",
+        image: "/Alumni-images/DS_18_201106019_Sachin Vinayak Dabhade - Sachin Dabhade.png",
         company: "IGT Solutions Pvt. Ltd",
         
       },
       {
         name: "Dhanashri Saner",
-        image: "Alumni-images/Dhanashri Saner.jpg",
+        image: "/Alumni-images/Dhanashri Saner.jpg",
         company: "Midoffice Data",
       },
       {
         name: "Nikita Girase",
-        image: "Alumni-images/nikita girase.jpg",
+        image: "/Alumni-images/nikita girase.jpg",
         company: "NVIDIA",
         
       },
       {
         name: "Vedant Thakur",
-        image: "Alumni-images/Vedant thakur.jpg",
+        image: "/Alumni-images/Vedant thakur.jpg",
         company: "Pursuing Higher Education, Nottingham Trent University, UK",
         
       },
       {
         name: "Bharat Rajput",
-        image: "Alumni-images/Bharat Rajput.webp",
+        image: "/Alumni-images/Bharat Rajput.webp",
         company: "eSamyak Software Pvt. Ltd.",
         
       },
@@ -45,92 +67,91 @@ const AlumniSuccess: React.FC = () => {
     2025: [
       {
         name: "Vishal Bhalkar",
-        image: "Alumni-images/vishal.jpg",
-        head: "Formar Head",
+        image: "/Alumni-images/vishal.jpg",
+        head: "Former Head",
         company: "Celebal Technologies",
         
       },
       {
         name: "Harshita Patil",
-        image: "Alumni-images/harshita.jpg",
-        head: "Formar Co-Head",
+        image: "/Alumni-images/harshita.jpg",
+        head: "Former Co-Head",
         company: "Wipro Limited",
         
       },
       {
         name: "Tejas Chaudhari",
-        image: "Alumni-images/Tejas Chaudhari.jpg",
+        image: "/Alumni-images/Tejas Chaudhari.jpg",
         company: "Webtech Developers",
         
       },
       {
         name: "Om Bhagwat",
-        image: "Alumni-images/om bhagwat.jpeg",
+        image: "/Alumni-images/om bhagwat.jpeg",
         company: "PatSeer",
         
       },
       {
         name: "Uday Bhartiya",
-        image: "Alumni-images/uday.png",
+        image: "/Alumni-images/uday.png",
         company: "Tech Mahindra",
         
       },
       {
         name: "Rohit Patil",
-        image: "Alumni-images/Rohit Patil.jpg",
+        image: "/Alumni-images/Rohit Patil.jpg",
         company: "Intern at Vinsys",
         
       },
     
       {
         name: "Khushal Jain",
-        image: "Alumni-images/kushal jain.jpeg",
+        image: "/Alumni-images/kushal jain.jpeg",
         company: "HiDevs",
         
       },
       {
         name: "Mohit Patil ",
-        image: "Alumni-images/Mohit patil.jpeg",
+        image: "/Alumni-images/Mohit patil.jpeg",
         company: "Tech Mahindra, Numetry Technology Pune",
         
       },
       {
         name: "Mayur Patil",
-        image: "Alumni-images/mayur patil.jpeg",
+        image: "/Alumni-images/mayur patil.jpeg",
         company: "Lear Corporation",
         
       },
     
       {
         name: "Bhupesh Chaudhari ",
-        image: "Alumni-images/Bhupesh - Bhupesh Chaudhari.jpg",
+        image: "/Alumni-images/Bhupesh - Bhupesh Chaudhari.jpg",
         company: "SAP ABAP Developer at SVKM Central Office",
         
       },
       {
         name: "Nikita Saindane",
-        image: "Alumni-images/Nikita Sudhir saindane.jpg",
+        image: "/Alumni-images/Nikita Sudhir saindane.jpg",
         company: "Tech Mahindra",
         
       },
       {
         name: "Sunny Bari",
-        image: "Alumni-images/sunny bari.jpeg",
+        image: "/Alumni-images/sunny bari.jpeg",
         company: "QualityKiosk",
         
       },
-      ,
     ],
     2026:[
        {
         name: "Sakshi Bari",
-        image: "Alumni-images/Sakshi_Bari.jpeg",
+        image: "/Alumni-images/Sakshi_Bari.jpeg",
         company: "Stoic & Salamander Global Corporation",
         
       },
        {
         name: "Jagruti Desale",
-        image: "Alumni-images/jagruti desale.jpg",
+        image: "/Alumni-images/jagruti desale.jpg",
         company: "Fristine Infotech Pvt. Ltd.",
         
       },
@@ -157,7 +178,7 @@ const AlumniSuccess: React.FC = () => {
               <button
                 className={`px-6 py-2 rounded-full border transition-all duration-300 ${
                   selectedYear === "all"
-                    ? "bg-orange-500 border-red text-black font-semibold"
+                    ? "bg-orange-500 border-orange-500 text-black font-semibold"
                     : "bg-transparent border-white/20 text-white/70 hover:border-white/50 hover:text-white"
                 }`}
                 onClick={() => setSelectedYear("all")}
@@ -171,7 +192,7 @@ const AlumniSuccess: React.FC = () => {
                   onClick={() => setSelectedYear(Number(year))}
                   className={`px-6 py-2 rounded-full border transition-all duration-300 ${
                     selectedYear === Number(year)
-                      ? "bg-orange-500 border-red text-black font-semibold"
+                      ? "bg-orange-500 border-orange-500 text-black font-semibold"
                       : "bg-transparent border-white/20 text-white/70 hover:border-white/50 hover:text-white"
                   }`}
                 >
@@ -181,71 +202,38 @@ const AlumniSuccess: React.FC = () => {
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8">
-              {selectedYear === "all"
-                ? Object.values(alumniData)
-                    .flat()
-                    .map((alumni, index) => (
-                      <div
-                        key={index}
-                        className="bg-club-dark/50 p-6 rounded-lg transition-all duration-300 hover:scale-105 hover:shadow-xl"
-                      >
-                        <div className="w-[8.25rem] h-[8.25rem] mx-auto mb-4 rounded-full border-4 border-gray-600 overflow-hidden transition-transform duration-300">
-                          <img
-                            src={alumni.image}
-                            alt={alumni.name}
-                            className="w-full h-full object-cover rounded-full"
-                          />
-                        </div>
-                        <h3 className="text-xl font-semibold text-white text-center mb-2">
-                          {alumni.name}
-                        </h3>
-                        <p className="text-club-muted text-sm text-center mb-1">
-                          {alumni.company}
-                        </p>
-                        {alumni.name === "Sachin Dabhade" && (
-                          <p className="text-orange-400 text-sm text-center font-bold">
-                            Founder
-                          </p>
-                          
-                        )}
-                        {alumni.name === "Dhanashri Saner" && (
-                          <p className="text-orange-400 text-sm text-center font-bold">
-                            Co-founder
-                          </p>
-                        )}
-                        {alumni.name === "Vishal Bhalkar" && (
-                          <p className="text-orange-400 text-sm text-center font-bold">
-                            Former Head of Club
-                          </p>
-                        )}
-                        {alumni.name === "Harshita Patil" && (
-                          <p className="text-orange-400 text-sm text-center font-bold">
-                            Former Co-Head of Club
-                          </p>
-                        )}
-                      </div>
-                    ))
-                : alumniData[selectedYear]?.map((alumni, index) => (
-                    <div
-                      key={index}
-                      className="bg-club-dark/50 p-6 rounded-lg transition-all duration-300 hover:scale-105 hover:shadow-xl"
-                    >
-                      <div className="w-[8.25rem] h-[8.25rem] mx-auto mb-4 rounded-full overflow-hidden transition-transform duration-300">
-                        <img
-                          src={alumni.image}
-                          alt={alumni.name}
-                          className="w-full h-full object-cover rounded-full"
-                        />
-                      </div>
-                      <h3 className="text-xl font-semibold text-white text-center mb-2">
-                        {alumni.name}
-                      </h3>
-                      <p className="text-club-muted text-sm text-center mb-1">
-                        {alumni.company}
-                      </p>
-                     
+              {(selectedYear === "all"
+                ? Object.values(alumniData).flat()
+                : alumniData[selectedYear] ?? []
+              ).map((alumni, index) => {
+                if (!alumni) return null;
+                const badge = getAlumniBadge(alumni.name);
+                return (
+                  <div
+                    key={index}
+                    className="bg-club-dark/50 p-6 rounded-lg transition-all duration-300 hover:scale-105 hover:shadow-xl"
+                  >
+                    <div className="w-[8.25rem] h-[8.25rem] mx-auto mb-4 rounded-full border-4 border-gray-600 overflow-hidden transition-transform duration-300">
+                      <img
+                        src={alumni.image}
+                        alt={alumni.name}
+                        className="w-full h-full object-cover rounded-full"
+                      />
                     </div>
-                  ))}
+                    <h3 className="text-xl font-semibold text-white text-center mb-2">
+                      {alumni.name}
+                    </h3>
+                    <p className="text-club-muted text-sm text-center mb-1">
+                      {alumni.company}
+                    </p>
+                    {badge && (
+                      <p className="text-orange-400 text-sm text-center font-bold">
+                        {badge}
+                      </p>
+                    )}
+                  </div>
+                );
+              })}
             </div>
           </div>
         </section>

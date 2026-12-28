@@ -2,23 +2,19 @@
 
 import { motion } from "framer-motion"
 import type React from "react"
-import { useState } from "react"
-import aboutTeamImg from "../images/about_datapolaris.jpg"
-import A_D_Mairale from "../images/AD mairale.jpg"
-import A_K_patil from "../images/Ashish patil.jpg"
-import bg1 from "../images/bg1.jpeg"
-import bg2 from "../images/bg2.jpg"
-import bg3 from "../images/bg3.jpg"
-import bg4 from "../images/bg4.jpg"
-import hod from "../images/Hod-image.jpg"
-import newlogo from "../images/logo.png"
-import rcpitlogo from "../images/rcpitlogo2.png"
-import teamVideo from "../images/teamVideo.mp4"
+import { Link } from "react-router-dom"
+import PageTransition from "../components/PageTransition"
+import A_D_Mairale from "@/assets/AD mairale.jpg"
+import A_K_patil from "@/assets/Ashish patil.jpg"
+import bg1 from "@/assets/bg1.jpeg"
+import bg2 from "@/assets/bg2.jpg"
+import bg3 from "@/assets/bg3.jpg"
+import bg4 from "@/assets/bg4.jpg"
+import hod from "@/assets/Hod-image.jpg"
+import newlogo from "@/assets/logo.png"
+import rcpitlogo from "@/assets/rcpitlogo2.png"
 
 const About: React.FC = () => {
-  const [videoEnded, setVideoEnded] = useState(false)
-  const [activeCard, setActiveCard] = useState<number | null>(null)
-
   // Faculty data with enhanced information
   const facultyMembers = [
     {
@@ -29,12 +25,6 @@ const About: React.FC = () => {
       experience: "20+ years of academic experience",
       education: "Ph.D. in Computer Science",
       achievements: ["Published 15+ research papers", "Mentored 50+ students", "Industry collaborations"],
-      email: "umpatil@example.com",
-      social: {
-        linkedin: "#",
-        twitter: "#",
-        scholar: "#",
-      },
     },
     {
       name: "Prof. Ashish K. Patil",
@@ -44,12 +34,6 @@ const About: React.FC = () => {
       experience: "10+ years of teaching experience",
       education: "M.Tech in Computer Science",
       achievements: ["Industry consultant", "Research in NLP", "Technical advisor"],
-      email: "akpatil@example.com",
-      social: {
-        linkedin: "#",
-        twitter: "#",
-        scholar: "#",
-      },
     },
     {
       name: "Prof. A. D. Mairale",
@@ -59,17 +43,11 @@ const About: React.FC = () => {
       experience: "8+ years of academic experience",
       education: "M.Tech in Information Technology",
       achievements: ["Cloud certification", "Industry partnerships", "Research publications"],
-      email: "admairale@example.com",
-      social: {
-        linkedin: "#",
-        twitter: "#",
-        scholar: "#",
-      },
     },
   ]
 
   return (
-    <>
+    <PageTransition>
       <main className="pt-24 pb-16">
         {/* Header Section */}
         <section className="relative py-16 md:py-24 overflow-hidden">
@@ -84,7 +62,7 @@ const About: React.FC = () => {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5 }}
               >
-                <span className="text-orange-500"></span>
+                About <span className="text-orange-500">Data Polaris</span>
               </motion.h1>
               <motion.p
                 className="text-lg text-white/80"
@@ -93,23 +71,23 @@ const About: React.FC = () => {
                 transition={{ duration: 0.5, delay: 0.1 }}
               >
                 {/* Logo Section */}
-                <div className="flex flex-col items-center justify-center gap-8 cursor-default mt-15">
+                <div className="flex flex-col items-center justify-center gap-8 cursor-default mt-12">
                   <div className="flex items-center justify-center gap-4">
-                    <a href="/about">
+                    <Link to="/about">
                       <img
                         src={rcpitlogo || "/placeholder.svg"}
-                        alt="About-us image"
+                        alt="R.C. Patel Institute of Technology logo"
                         className="w-40 h-20 md:w-48 md:h-24 object-contain cursor-pointer"
                       />
-                    </a>
+                    </Link>
 
-                    <a href="/about">
+                    <Link to="/about">
                       <img
                         src={newlogo || "/placeholder.svg"}
-                        alt="About-us image"
+                        alt="Data Polaris club logo"
                         className="w-40 h-20 md:w-48 md:h-24 object-contain cursor-pointer"
                       />
-                    </a>
+                    </Link>
                   </div>
                 </div>
               </motion.p>
@@ -250,7 +228,7 @@ const About: React.FC = () => {
               ].map((value, index) => (
                 <motion.div
                   key={index}
-                  className="glass-card rounded-2xl p-4 w-35 h-60 hover-scale text-white bg-cover bg-center bg-no-repeat relative"
+                  className="glass-card rounded-2xl p-4 w-full h-60 hover-scale text-white bg-cover bg-center bg-no-repeat relative"
                   style={{
                     backgroundImage: `url(${value.bgImage})`,
                   }}
@@ -273,7 +251,7 @@ const About: React.FC = () => {
           </div>
         </section>
       </main>
-    </>
+    </PageTransition>
   )
 }
 

@@ -3,24 +3,27 @@
 import { motion } from "framer-motion"
 import { ChevronLeft, ChevronRight, X } from "lucide-react"
 import type React from "react"
-import { useEffect, useState } from "react"
+import { useCallback, useEffect, useState } from "react"
 import PageTransition from "../components/PageTransition"
 
 // Define categories with their corresponding images
-const categoriesWithImages = {
+const categoriesWithImages: Record<string, string[]> = {
   'Squid Maze': [
     '/images/Squid Maze Photos/WhatsApp Image 2025-03-01 at 12.54.14 AM.jpg',
+    '/images/Squid Maze Photos/WhatsApp Image 2025-03-19 at 11.53.39 PM.jpeg',
     '/images/Squid Maze Photos/5.jpg',
     '/images/Squid Maze Photos/3.jpg',
     '/images/Squid Maze Photos/4.jpg',
+    '/images/Squid Maze Photos/6.jpg',
     '/images/Squid Maze Photos/1742409304267.jpg',
-    'images/Squid Maze Photos/10.jpg',
+    '/images/Squid Maze Photos/10.jpg',
     '/images/Squid Maze Photos/2.jpg',
     '/images/Squid Maze Photos/one.jpg',
     '/images/Squid Maze Photos/7.jpg',
     '/images/Squid Maze Photos/8.jpg',
     '/images/Squid Maze Photos/9.jpg',
     '/images/Squid Maze Photos/20250227_110930.jpg',
+    '/images/Squid Maze Photos/Picture 5.png',
   ],
   'Stranger Code': [
     '/images/stranger_code/stranger_code1.jpeg',
@@ -33,19 +36,22 @@ const categoriesWithImages = {
     '/images/skillsprint/DSC06009.JPG',
     '/images/skillsprint/DSC05801.JPG',
     '/images/skillsprint/DSC05814.JPG',
-    'images/skillsprint/DSC05863.JPG',
-    'images/skillsprint/DSC05887.JPG',
-    'images/skillsprint/DSC05894.JPG'
+    '/images/skillsprint/DSC05863.JPG',
+    '/images/skillsprint/DSC05887.JPG',
+    '/images/skillsprint/DSC05894.JPG'
   ],
   'Brain Heist': [
     '/images/brain_heist/brain_heist1.jpg',
     '/images/brain_heist/brain_heist2.jpg',
     '/images/brain_heist/brain_heist3.jpg',
+    '/images/brain_heist/brain_heist4.jpg',
+    '/images/brain_heist/brain_heist5.jpg',
   ],
   'MachineHack': [
     '/images/machinhack/machinehack1.JPG',
     '/images/machinhack/machinehack2.JPG',
     '/images/machinhack/machinehack3.JPG',
+    '/images/machinhack/machinehack4.JPG',
   ],
   'Club Inauguration': [
     '/images/club_inauguration/club_inauguration_17.JPG',
@@ -57,7 +63,6 @@ const categoriesWithImages = {
 const Gallery: React.FC = () => {
   const [selectedImage, setSelectedImage] = useState<string | null>(null)
   const [currentIndex, setCurrentIndex] = useState(0)
-  const [isLoading, setIsLoading] = useState(true)
 
   const categories = ["All", ...Object.keys(categoriesWithImages)]
   const [activeCategory, setActiveCategory] = useState("All")
@@ -65,27 +70,23 @@ const Gallery: React.FC = () => {
   const filteredImages =
     activeCategory === "All" ? Object.values(categoriesWithImages).flat() : categoriesWithImages[activeCategory] || []
 
-  // Simulate loading images
-  useEffect(() => {
-    setIsLoading(true)
-    const timer = setTimeout(() => {
-      setIsLoading(false)
-    }, 1000)
-
-    return () => clearTimeout(timer)
-  }, [activeCategory])
-
-  const handleNext = () => {
+  const handleNext = useCallback(() => {
     if (filteredImages.length === 0) return
-    setCurrentIndex((prevIndex) => (prevIndex + 1) % filteredImages.length)
-    setSelectedImage(filteredImages[(currentIndex + 1) % filteredImages.length])
-  }
+    setCurrentIndex((prevIndex) => {
+      const next = (prevIndex + 1) % filteredImages.length
+      setSelectedImage(filteredImages[next])
+      return next
+    })
+  }, [filteredImages])
 
-  const handlePrev = () => {
+  const handlePrev = useCallback(() => {
     if (filteredImages.length === 0) return
-    setCurrentIndex((prevIndex) => (prevIndex - 1 + filteredImages.length) % filteredImages.length)
-    setSelectedImage(filteredImages[(currentIndex - 1 + filteredImages.length) % filteredImages.length])
-  }
+    setCurrentIndex((prevIndex) => {
+      const prev = (prevIndex - 1 + filteredImages.length) % filteredImages.length
+      setSelectedImage(filteredImages[prev])
+      return prev
+    })
+  }, [filteredImages])
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -104,7 +105,7 @@ const Gallery: React.FC = () => {
     return () => {
       window.removeEventListener("keydown", handleKeyDown)
     }
-  }, [selectedImage, currentIndex, filteredImages])
+  }, [selectedImage, handleNext, handlePrev])
 
   // Reset current index when category changes
   useEffect(() => {
@@ -156,7 +157,7 @@ const Gallery: React.FC = () => {
                   onClick={() => setActiveCategory(category)}
                   className={`px-6 py-2 rounded-full border transition-all duration-300 ${
                     activeCategory === category
-                      ? "bg-orange-500 border-red text-black font-semibold"
+                      ? "bg-orange-500 border-orange-500 text-black font-semibold"
                       : "bg-transparent border-white/20 text-white/70 hover:border-white/50 hover:text-white"
                   }`}
                 >
@@ -180,50 +181,42 @@ const Gallery: React.FC = () => {
               </motion.div>
             )}
 
-            {/* Loading State */}
-            {isLoading ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                {[...Array(6)].map((_, index) => (
-                  <div key={index} className="aspect-[4/3] rounded-xl bg-white/5 animate-pulse" />
-                ))}
-              </div>
-            ) : (
-              /* Gallery Grid */
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                {filteredImages.map((src, index) => (
-                  <motion.div
-                    key={index}
-                    className="relative aspect-[4/3] overflow-hidden rounded-xl cursor-pointer group"
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.5, delay: index * 0.05 }}
-                    onClick={() => {
-                      setSelectedImage(src)
-                      setCurrentIndex(index)
+            {/* Gallery Grid */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              {filteredImages.map((src, index) => (
+                <motion.div
+                  key={src}
+                  className="relative aspect-[4/3] overflow-hidden rounded-xl cursor-pointer group"
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.5, delay: index * 0.05 }}
+                  onClick={() => {
+                    setSelectedImage(src)
+                    setCurrentIndex(index)
+                  }}
+                >
+                  <img
+                    src={src || "/placeholder.svg"}
+                    alt={`Gallery Image ${index + 1}`}
+                    loading="lazy"
+                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+                    onError={(e) => {
+                      // Fallback if image fails to load
+                      ;(e.target as HTMLImageElement).src =
+                        `https://via.placeholder.com/800x600?text=Image+${index + 1}`
                     }}
-                  >
-                    <img
-                      src={src || "/placeholder.svg"}
-                      alt={`Gallery Image ${index + 1}`}
-                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-                      onError={(e) => {
-                        // Fallback if image fails to load
-                        ;(e.target as HTMLImageElement).src =
-                          `https://via.placeholder.com/800x600?text=Image+${index + 1}`
-                      }}
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                      <div className="absolute bottom-4 left-4 right-4">
-                        
-                      </div>
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                    <div className="absolute bottom-4 left-4 right-4">
+                      
                     </div>
-                  </motion.div>
-                ))}
-              </div>
-            )}
+                  </div>
+                </motion.div>
+              ))}
+            </div>
 
             {/* Empty State */}
-            {!isLoading && filteredImages.length === 0 && (
+            {filteredImages.length === 0 && (
               <div className="text-center py-16">
                 <p className="text-white/70 text-lg">No images found for this category.</p>
               </div>
@@ -238,6 +231,8 @@ const Gallery: React.FC = () => {
             onClick={() => setSelectedImage(null)}
           >
             <button
+              type="button"
+              aria-label="Close lightbox"
               className="absolute top-4 right-4 bg-white/10 hover:bg-white/20 rounded-full p-2 transition-colors"
               onClick={(e) => {
                 e.stopPropagation()
@@ -249,6 +244,8 @@ const Gallery: React.FC = () => {
 
             <div className="relative max-w-5xl max-h-[90vh] flex items-center">
               <button
+                type="button"
+                aria-label="Previous image"
                 className="absolute left-4 bg-white/10 hover:bg-white/20 rounded-full p-2 transition-colors"
                 onClick={(e) => {
                   e.stopPropagation()
@@ -268,6 +265,8 @@ const Gallery: React.FC = () => {
                 }}
               />
               <button
+                type="button"
+                aria-label="Next image"
                 className="absolute right-4 bg-white/10 hover:bg-white/20 rounded-full p-2 transition-colors"
                 onClick={(e) => {
                   e.stopPropagation()
@@ -292,6 +291,4 @@ const Gallery: React.FC = () => {
 }
 
 export default Gallery;
-
-// Remove this unused categories array
 

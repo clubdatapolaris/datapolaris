@@ -1,5 +1,4 @@
 import React from 'react';
-import { motion } from 'framer-motion';
 import PageTransition from '../components/PageTransition';
 
 const Contact: React.FC = () => {
@@ -22,38 +21,37 @@ const Contact: React.FC = () => {
           </div>
 
           {/* Form Section */}
-          <div className="w-full lg:w-1/2 h-[380px] bg-gray-900/70 p-6 rounded-xl shadow-md border border-gray-800 overflow-y-auto">
+          <div className="w-full lg:w-1/2 min-h-[380px] bg-gray-900/70 p-6 rounded-xl shadow-md border border-gray-800">
             <h2 className="text-2xl font-bold text-white mb-4 font-display text-center">Reach Out to Us</h2>
             <form 
               className="space-y-3 text-white"
               action="https://formsubmit.co/datapolaris.cse.rcpit@gmail.com"
               method="POST"
             >
-              <input type="hidden" name="_captcha" value="false" />
               <input type="hidden" name="_template" value="table" />
               <div className="flex flex-col text-left">
-                <label className="mb-1">Name</label>
-                <input name="Name" type="text" className="p-2 rounded bg-gray-800 border border-gray-600 focus:outline-none focus:ring-2 focus:ring-club-accent" placeholder="Your Name" required />
+                <label htmlFor="contact-name" className="mb-1">Name</label>
+                <input id="contact-name" name="Name" type="text" className="p-2 rounded bg-gray-800 border border-gray-600 focus:outline-none focus:ring-2 focus:ring-club-accent" placeholder="Your Name" required />
               </div>
               <div className="flex flex-col text-left">
-                <label className="mb-1">Branch</label>
-                <input name="Branch" type="text" className="p-2 rounded bg-gray-800 border border-gray-600 focus:outline-none focus:ring-2 focus:ring-club-accent" placeholder="Your Branch" required />
+                <label htmlFor="contact-branch" className="mb-1">Branch</label>
+                <input id="contact-branch" name="Branch" type="text" className="p-2 rounded bg-gray-800 border border-gray-600 focus:outline-none focus:ring-2 focus:ring-club-accent" placeholder="Your Branch" required />
               </div>
               <div className="flex flex-col text-left">
-                <label className="mb-1">Year</label>
-                <input name="Year" type="text" className="p-2 rounded bg-gray-800 border border-gray-600 focus:outline-none focus:ring-2 focus:ring-club-accent" placeholder="Year of Study" required />
+                <label htmlFor="contact-year" className="mb-1">Year</label>
+                <input id="contact-year" name="Year" type="text" className="p-2 rounded bg-gray-800 border border-gray-600 focus:outline-none focus:ring-2 focus:ring-club-accent" placeholder="Year of Study" required />
               </div>
               <div className="flex flex-col text-left">
-                <label className="mb-1">Subject</label>
-                <input name="Subject" type="text" className="p-2 rounded bg-gray-800 border border-gray-600 focus:outline-none focus:ring-2 focus:ring-club-accent" placeholder="Subject" required />
+                <label htmlFor="contact-subject" className="mb-1">Subject</label>
+                <input id="contact-subject" name="Subject" type="text" className="p-2 rounded bg-gray-800 border border-gray-600 focus:outline-none focus:ring-2 focus:ring-club-accent" placeholder="Subject" required />
               </div>
               <div className="flex flex-col text-left">
-                <label className="mb-1">Email Address</label>
-                <input name="Email" type="email" className="p-2 rounded bg-gray-800 border border-gray-600 focus:outline-none focus:ring-2 focus:ring-club-accent" placeholder="example@domain.com" required />
+                <label htmlFor="contact-email" className="mb-1">Email Address</label>
+                <input id="contact-email" name="Email" type="email" className="p-2 rounded bg-gray-800 border border-gray-600 focus:outline-none focus:ring-2 focus:ring-club-accent" placeholder="example@domain.com" required />
               </div>
               <div className="flex flex-col text-left">
-                <label className="mb-1">Message</label>
-                <textarea name="Message" className="p-2 rounded bg-gray-800 border border-gray-600 focus:outline-none focus:ring-2 focus:ring-club-accent" rows={3} placeholder="Type your message here..." required></textarea>
+                <label htmlFor="contact-message" className="mb-1">Message</label>
+                <textarea id="contact-message" name="Message" className="p-2 rounded bg-gray-800 border border-gray-600 focus:outline-none focus:ring-2 focus:ring-club-accent" rows={3} placeholder="Type your message here..." required></textarea>
               </div>
               <button type="submit" className="mt-2 w-full py-2 bg-club-accent text-white font-semibold rounded hover:bg-club-accent/80 transition">Submit</button>
             </form>

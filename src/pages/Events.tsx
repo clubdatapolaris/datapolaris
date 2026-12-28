@@ -2,10 +2,10 @@
 
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { AnimatePresence, motion } from "framer-motion"
-import { Calendar, ChevronLeft, ChevronRight, MapPin } from "lucide-react"
+import { motion } from "framer-motion"
+import { Calendar, MapPin } from "lucide-react"
 import type React from "react"
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import PageTransition from "../components/PageTransition"
 
 const pastEvents = [
@@ -16,7 +16,12 @@ const pastEvents = [
     category: "Competition",
     description:
       "Squid Maze was a highlight of Converges 2k25, organized by Data Polaris in collaboration with SkillBhavan® at R.C. Patel Institute of Technology, Shirpur. Inspired by the 'Squid Game' series, this event challenged participants through three engaging rounds:",
-    images: ["DP3(tosend)/src/images/Squid Maze Photos/WhatsApp Image 2025-03-19 at 11.53.39 PM.jpeg", "DP3(tosend)/src/images/Squid Maze Photos/2.jpeg", "DP3(tosend)/src/images/Squid Maze Photos/8 copy.jpg","DP3(tosend)/src/images/Squid Maze Photos/10.jpg"],
+    images: [
+      "/images/Squid Maze Photos/WhatsApp Image 2025-03-19 at 11.53.39 PM.jpeg",
+      "/images/Squid Maze Photos/2.jpg",
+      "/images/Squid Maze Photos/8.jpg",
+      "/images/Squid Maze Photos/10.jpg",
+    ],
     featured: true,
   },
   {
@@ -27,9 +32,9 @@ const pastEvents = [
     description: 
       "Stranger Code was an exciting coding competition that challenged participants to solve programming problems with unique constraints and mystery elements.",
     images: [
-      "images/stranger_code/stranger_code1.jpeg",
-      "images/stranger_code/stranger_code2.jpeg",
-      "images/stranger_code/stranger_code3.jpeg",
+      "/images/stranger_code/stranger_code1.jpeg",
+      "/images/stranger_code/stranger_code2.jpeg",
+      "/images/stranger_code/stranger_code3.jpeg",
     ],
     featured: false,
   },
@@ -40,7 +45,7 @@ const pastEvents = [
     category: "Workshop",
     description:
       "SkillSprint Bootcamp provided students with an opportunity to gain expertise in Artificial Intelligence, Machine Learning, and Data Science.",
-    images: ["images/skillsprint/DSC05925.JPG", "images/skillsprint/DSC05922.JPG", "images/skillsprint/DSC06009.JPG"],
+    images: ["/images/skillsprint/DSC05925.JPG", "/images/skillsprint/DSC05922.JPG", "/images/skillsprint/DSC06009.JPG"],
     featured: false,
   },
   {
@@ -51,9 +56,9 @@ const pastEvents = [
     description: 
       "Brain Heist was a successful event in Converges 2k23. It was organised by the Club Data Polaris. It's main focus was to engage the participants in world of Technology in fun way and giving them hands on experience of the technical competition.",
     images: [
-      "images/events/brain_heist1.jpg",
-      "images/events/brain_heist2.jpg",
-      "images/events/brain_heist3.jpg",
+      "/images/brain_heist/brain_heist1.jpg",
+      "/images/brain_heist/brain_heist2.jpg",
+      "/images/brain_heist/brain_heist3.jpg",
     ],
     featured: false,
   },
@@ -64,9 +69,9 @@ const pastEvents = [
     category: "Championship",
     description: "The Machine learning Championship in collaboration with MachineHack and Analytics India Magazine.",
     images: [
-      "images/machinhack/machinehack1.JPG",
-      "images/machinhack/machinehack2.JPG",
-      "images/machinhack/machinehack3.JPG",
+      "/images/machinhack/machinehack1.JPG",
+      "/images/machinhack/machinehack2.JPG",
+      "/images/machinhack/machinehack3.JPG",
     ],
     featured: false,
   },
@@ -78,95 +83,13 @@ const pastEvents = [
     description:
       "On the occasion of Clubs opening, the club launched the Machine learning Championship in collaboration with MachineHack and Analytics India Magazine.",
     images: [
-      "images/club_inauguration/club_inauguration_17.JPG",
-      "images/club_inauguration/club_inauguration_13.JPG",
-      "images/club_inauguration/club_inauguration_26.jpg",
+      "/images/club_inauguration/club_inauguration_17.JPG",
+      "/images/club_inauguration/club_inauguration_13.JPG",
+      "/images/club_inauguration/club_inauguration_26.jpg",
     ],
     featured: false,
   },
 ]
-
-const ImageGallery = ({ images }) => {
-  const [currentIndex, setCurrentIndex] = useState(0)
-  const [isHovered, setIsHovered] = useState(false)
-
-  const nextImage = () => {
-    setCurrentIndex((prevIndex) => (prevIndex + 1) % images.length)
-  }
-
-  const prevImage = () => {
-    setCurrentIndex((prevIndex) => (prevIndex - 1 + images.length) % images.length)
-  }
-
-  useEffect(() => {
-    let interval
-    if (!isHovered && images.length > 1) {
-      interval = setInterval(() => {
-        nextImage()
-      }, 3000)
-    }
-    return () => clearInterval(interval)
-  }, [isHovered, images.length])
-
-  return (
-    <div
-      className="h-64 overflow-hidden relative rounded-t-xl"
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
-    >
-      <AnimatePresence initial={false} mode="wait">
-        <motion.img
-          key={currentIndex}
-          src={images[currentIndex]}
-          alt="Event Image"
-          className="w-full h-full object-cover"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.5 }}
-        />
-      </AnimatePresence>
-
-      {images.length > 1 && (
-        <div className="absolute inset-0 flex items-center justify-between px-4">
-          <Button
-            variant="ghost"
-            size="icon"
-            className="bg-black/30 hover:bg-black/50 text-white rounded-full h-8 w-8"
-            onClick={(e) => {
-              e.stopPropagation()
-              prevImage()
-            }}
-          >
-            <ChevronLeft className="h-5 w-5" />
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon"
-            className="bg-black/30 hover:bg-black/50 text-white rounded-full h-8 w-8"
-            onClick={(e) => {
-              e.stopPropagation()
-              nextImage()
-            }}
-          >
-            <ChevronRight className="h-5 w-5" />
-          </Button>
-        </div>
-      )}
-
-      {images.length > 1 && (
-        <div className="absolute bottom-2 left-0 right-0 flex justify-center gap-1">
-          {images.map((_, idx) => (
-            <div
-              key={idx}
-              className={`h-1.5 rounded-full transition-all ${currentIndex === idx ? "w-6 bg-orange-500" : "w-1.5 bg-white/70"}`}
-            />
-          ))}
-        </div>
-      )}
-    </div>
-  )
-}
 
 const Events: React.FC = () => {
   // Add this state to track which events are expanded

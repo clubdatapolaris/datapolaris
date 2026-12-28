@@ -6,9 +6,9 @@ import PageTransition from "../components/PageTransition";
 import { CosmicGalaxy } from "../components/CosmicGalaxy";
 
 // ── Original hero background images ──────────────────────────────────────────
-import bg1 from "../components/images/squidmaze.jpg";
-import bg2 from "../components/images/group_phot_24.jpg";
-import bg3 from "../components/images/sthings_dp.jpg";
+import bg1 from "@/assets/squidmaze.jpg";
+import bg2 from "@/assets/group_phot_24.jpg";
+import bg3 from "@/assets/sthings_dp.jpg";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Improved particle system — scoped to the hero section.
